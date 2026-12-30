@@ -1,5 +1,9 @@
 # Toy car dividers
 
+![The finished wooden tray, filled with 24 toy cars](media/IMG_9859.jpg)
+
+*The original tray, made with a radial saw. This project is its laser-cut version.*
+
 Laser-cut SVG files for an egg-crate tray that stores toy cars, designed for a
 small CO₂ laser (OMTech K40+, 20 × 30 cm cutting area).
 
@@ -11,6 +15,18 @@ tray with **24 compartments**.
 > [!WARNING]
 > The included SVGs assume a **0.2 mm kerf** and **6 mm MDF**. Neither has been
 > measured. Run the kerf and fit tests before cutting a full module.
+
+## The original: made with a radial saw
+
+This project was originally made by hand: wooden strips, notched with a radial
+saw so that they slot into each other, then glued on a back board. The files here
+reproduce that half-lap design for a laser cutter.
+
+| Notching the strips | Assembling the grid |
+|---|---|
+| ![Notched strips on a table with a file and sanding tools](media/IMG_0069.jpg) | ![Partly assembled tray next to loose notched strips](media/IMG_0072.jpg) |
+
+![The finished tray seen from the front](media/IMG_9860.jpg)
 
 ## Quick start
 
@@ -28,6 +44,7 @@ python3 dividers.py --kerf 0.25 --thickness 5.9  # your own measurements
 |---|---|
 | [`instructions.md`](instructions.md) | measuring, testing, cutting and assembly |
 | [`dividers.py`](dividers.py) | generates all the SVG files |
+| [`media/`](media) | photos of the original tray |
 | [`module_kerf0.2.svg`](module_kerf0.2.svg) | one module on a 20 × 30 cm board |
 | [`module_1_kerf0.2_board105.svg`](module_1_kerf0.2_board105.svg) | long strips, 10.5 × 30 cm board |
 | [`module_2_kerf0.2_board105.svg`](module_2_kerf0.2_board105.svg) | short strips, 10.5 × 30 cm board |
@@ -45,7 +62,7 @@ python3 dividers.py --kerf 0.25 --thickness 5.9  # your own measurements
 | Joints | half-lap notches, including corners and T joints |
 | Middle wall | 12 mm, as the two module walls touch |
 
-The design follows an earlier tray made of notched wooden strips. It is split in
+The design is split in
 two modules to fit the laser bed. The back board is not part of this project.
 
 ### How the files are generated
