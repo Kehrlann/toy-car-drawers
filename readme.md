@@ -1,112 +1,72 @@
 # Toy car dividers
 
-Egg-crate dividers in 6 mm MDF, cut on an OMTech K40+ (20 × 30 cm bed).
-Two modules of 19.75 × 28 cm, glued side by side on the back board (39.5 × 28 cm total).
+Laser-cut SVG files for an egg-crate tray that stores toy cars, designed for a
+small CO₂ laser (OMTech K40+, 20 × 30 cm cutting area).
 
-- Cells: 8 × 3, each about 42 × 85 mm
-- Wall height: 18 mm
-- Middle wall: 12 mm (the two module walls side by side)
+Two identical modules sit side by side on a back board, giving a **39.5 × 28 cm**
+tray with **24 compartments**.
+
+**➡️ To build one, follow the [instructions](instructions.md).**
+
+> [!WARNING]
+> The included SVGs assume a **0.2 mm kerf** and **6 mm MDF**. Neither has been
+> measured. Run the kerf and fit tests before cutting a full module.
+
+## Quick start
+
+Requires Python 3, with no other dependencies.
+
+```sh
+python3 dividers.py                              # 20 × 30 cm boards
+python3 dividers.py --board 105                  # 10.5 × 30 cm boards
+python3 dividers.py --kerf 0.25 --thickness 5.9  # your own measurements
+```
 
 ## Files
 
-| File | Purpose |
+| File | Contents |
 |---|---|
-| `test_kerf.svg` | measures the kerf |
-| `test_fit.svg` | two small pieces to check the joint |
-| `module_kerf0.2.svg` | one module, **cut it twice** |
-| `dividers.py` | regenerates the SVGs |
+| [`instructions.md`](instructions.md) | measuring, testing, cutting and assembly |
+| [`dividers.py`](dividers.py) | generates all the SVG files |
+| [`module_kerf0.2.svg`](module_kerf0.2.svg) | one module on a 20 × 30 cm board |
+| [`module_1_kerf0.2_board105.svg`](module_1_kerf0.2_board105.svg) | long strips, 10.5 × 30 cm board |
+| [`module_2_kerf0.2_board105.svg`](module_2_kerf0.2_board105.svg) | short strips, 10.5 × 30 cm board |
+| [`test_kerf.svg`](test_kerf.svg) | kerf measurement |
+| [`test_fit.svg`](test_fit.svg) | joint test |
 
-The files currently assume a **0.2 mm kerf** and **6.0 mm MDF**. These are guesses:
-do steps 1 to 4 before cutting the modules.
+## Design
 
-## 1. Measure the kerf
-
-The kerf is the width of material the laser burns away.
-
-1. Cut `test_kerf.svg` with the same power, speed, focus and number of passes as
-   for the real parts.
-2. Push the 10 small pieces tightly to one end of their hole.
-3. Measure the remaining gap.
-4. **Kerf = gap ÷ 11**. For example, a 2.2 mm gap means a 0.2 mm kerf.
-
-## 2. Measure the MDF
-
-Use calipers, in a few places. "6 mm" MDF is often 5.8 to 6.2 mm.
-
-## 3. Regenerate the files
-
-With your own values (this example uses 0.25 and 5.9):
-
-```sh
-python3 dividers.py --kerf 0.25 --thickness 5.9
-```
-
-This rewrites `test_fit.svg` and creates `module_kerf0.25.svg`.
-Use the file named after your kerf, not an older one.
-
-## 4. Check the fit
-
-Cut `test_fit.svg` and slot the two pieces together. They should go in by hand,
-with light pressure, and sit flush.
-
-| Result | Add to the command |
+| | |
 |---|---|
-| Too tight | `--clearance 0.1` |
-| Too loose | `--clearance -0.1` |
+| Module size | 197.5 × 280 mm |
+| Compartments per module | 4 × 3, each about 42 × 85 mm |
+| Wall height | 18 mm |
+| Parts per module | 5 long strips (280 mm), 4 short strips (197.5 mm) |
+| Joints | half-lap notches, including corners and T joints |
+| Middle wall | 12 mm, as the two module walls touch |
 
-Regenerate and test again until it is right.
+The design follows an earlier tray made of notched wooden strips. It is split in
+two modules to fit the laser bed. The back board is not part of this project.
 
-## 5. Cut the modules
+### How the files are generated
 
-Cut the module file **twice**, one sheet per module.
+- Units are millimetres. Cut lines are pure red (`#ff0000`), 0.1 mm, no fill.
+- **Kerf is already compensated**, so set no offset in the laser software.
+- Neighbouring strips **share a cut line**, which shortens a module on a full
+  board from 5.1 m to 3.4 m of cutting.
+- Notches are 0.1 mm deeper than half the wall height so joints sit flush.
 
-- Red lines are cuts.
-- Neighbouring strips **share one cut line**. Run all passes without moving the
-  board, and do not remove parts until the last pass is done.
-- Set any kerf offset in the laser software to **zero**: the files already include it.
-- Check that the size on import is 300 × 200 mm (no rescaling).
-- The parts cover about 28 × 16.5 cm. Place the panel square and check that the
-  head can reach the whole area before firing.
+Change the script or its [options](instructions.md#options) and rerun it rather
+than editing the SVGs by hand.
 
-Each sheet gives 5 long strips (28 cm) and 4 short strips (19.75 cm).
+## Status
 
-## 6. Assemble
+14 modules are needed.
 
-For each module:
-
-1. Stand the 4 short strips on edge, notches **up**.
-2. Press the 5 long strips onto them, notches **down**, corners included.
-3. Dry-fit and check that everything is square and flat.
-4. Glue the joints.
-
-Then glue both modules side by side on the back board.
-
-## Using 10.5 x 30 cm boards
-
-Each board holds 5 strips. One module needs two boards:
-
-```sh
-python3 dividers.py --board 105    # add your --kerf and --thickness
-```
-
-- `module_1_..._board105.svg`: 5 long strips
-- `module_2_..._board105.svg`: 4 short strips
-
-Cut each file twice, so **4 boards** for both modules.
-
-## Options
-
-| Option | Default | Meaning |
-|---|---|---|
-| `--kerf` | 0.2 | burnt width, mm |
-| `--thickness` | 6.0 | measured MDF thickness, mm |
-| `--clearance` | 0.0 | extra notch width, mm |
-| `--height` | 18 | wall height, mm |
-| `--board` | 200 | board width, mm (length is 300) |
-| `--width` | 197.5 | module width, mm |
-| `--length` | 280 | module length, mm (about 295 at most) |
-| `--cols` | 4 | cells across one module |
-| `--rows` | 3 | cells along one module |
-
-If the parts no longer fit on one sheet, the script writes numbered files
-(`..._1_...`, `..._2_...`). Cut all of them once per module.
+- [ ] Measure the kerf (a rough estimate by eye was 1 mm)
+- [ ] Measure the material thickness
+- [ ] Check the joint fit
+- [ ] Choose the material: 6 mm MDF cuts but is slow; 3 mm poplar plywood is a
+      candidate, not yet tested
+- [ ] Confirm the total width of 39.5 cm
+- [ ] Check that the widest car fits a compartment
