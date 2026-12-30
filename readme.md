@@ -61,9 +61,11 @@ Regenerate and test again until it is right.
 Cut the module file **twice**, one sheet per module.
 
 - Red lines are cuts.
+- Neighbouring strips **share one cut line**. Run all passes without moving the
+  board, and do not remove parts until the last pass is done.
 - Set any kerf offset in the laser software to **zero**: the files already include it.
 - Check that the size on import is 300 × 200 mm (no rescaling).
-- The parts cover about 28 × 19.5 cm. Place the panel square and check that the
+- The parts cover about 28 × 16.5 cm. Place the panel square and check that the
   head can reach the whole area before firing.
 
 Each sheet gives 5 long strips (28 cm) and 4 short strips (19.75 cm).

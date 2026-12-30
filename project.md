@@ -1,6 +1,6 @@
 # Project context
 
-Last updated: 2026-12-30.
+Last updated: 2026-12-30. 14 modules are needed.
 
 ## Goal
 
@@ -39,6 +39,9 @@ or code and rerun it rather than editing the SVGs by hand.
   laser software must apply no offset of its own.
 - Notches are cut in one edge of each strip, 0.1 mm deeper than half the height.
   At assembly the long strips are flipped over onto the short ones.
+- Stacked strips share one cut line (no gap). Full-length lines are written
+  last in the SVG; the laser software may reorder them.
+- One module is about 3.4 m of cutting on a full board (5.1 m without sharing).
 - Each module has 5 long strips (280 mm) and 4 short strips (197.5 mm).
 
 | Board | Files | Boards needed for both modules |
@@ -50,8 +53,10 @@ or code and rerun it rather than editing the SVGs by hand.
 
 - SVGs generated with 197.5 mm width, 18 mm height, **0.2 mm kerf, 6.0 mm MDF**.
   The last two are assumptions, not measurements.
-- The layout was checked visually in a browser at an earlier size (210 mm width,
-  20 mm height). No divider file is known to have been cut yet.
+- One 6 mm MDF module took about 1 h (3 passes at about 4 mm/s), before cut lines
+  were shared. 3 mm poplar plywood was suggested as a faster material; not yet
+  decided or tested (use `--thickness` with the measured value).
+- Shared-line layout checked: every strip edge is still cut.
 
 ## Open items
 

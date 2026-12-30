@@ -3,7 +3,7 @@
 import argparse
 
 BED_W = 300
-MARGIN, GAP = 2, 1.5
+MARGIN = 2
 
 
 def strip(length, height, notch_starts, slot, depth):
@@ -41,6 +41,53 @@ def offset(pts, d):
 def path(pts, dx=0, dy=0):
     d = " L ".join(f"{x + dx:.3f},{y + dy:.3f}" for x, y in pts)
     return f'<path d="M {d} Z"/>'
+
+
+def shared_paths(outlines):
+    """SVG paths for stacked outlines, cutting each shared or overlapping line once."""
+    lines = {}  # (axis, position) -> intervals; axis 0 is horizontal
+    for pts in outlines:
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
+            axis = 0 if abs(y1 - y0) < 1e-6 else 1
+            key = (axis, round(y0 if axis == 0 else x0, 3))
+            lo, hi = sorted((x0, x1) if axis == 0 else (y0, y1))
+            lines.setdefault(key, []).append((round(lo, 3), round(hi, 3)))
+
+    short, long = [], []
+    for (axis, pos), spans in sorted(lines.items()):
+        merged = []
+        for lo, hi in sorted(spans):
+            if merged and lo <= merged[-1][1]:
+                merged[-1][1] = max(merged[-1][1], hi)
+            else:
+                merged.append([lo, hi])
+        for lo, hi in merged:
+            seg = [(lo, pos), (hi, pos)] if axis == 0 else [(pos, lo), (pos, hi)]
+            (long if axis == 0 and hi - lo > 100 else short).append(seg)
+
+    def chain(segs):
+        """Join segments that touch end to end, to limit travel moves."""
+        chains = []
+        while segs:
+            c = segs.pop(0)
+            i = 0
+            while i < len(segs):
+                a, b = segs[i]
+                if c[-1] in (a, b):
+                    c.append(b if c[-1] == a else a)
+                elif c[0] in (a, b):
+                    c.insert(0, b if c[0] == a else a)
+                else:
+                    i += 1
+                    continue
+                segs.pop(i)
+                i = 0
+            chains.append(c)
+        return chains
+
+    # Full-length lines go last, so that strips are not freed before their notches are cut.
+    return ['<path d="M ' + " L ".join(f"{x:.3f},{y:.3f}" for x, y in c) + '"/>'
+            for c in chain(short) + long]
 
 
 def write(name, paths, w, h):
@@ -84,15 +131,15 @@ def main():
     sheets, y = [[]], MARGIN
     for pts in parts:
         h = a.height + k
-        if y + h > a.board - MARGIN:
+        if y + h > a.board - MARGIN + 1e-6:
             sheets.append([])
             y = MARGIN
-        sheets[-1].append(path(pts, MARGIN + k / 2, y + k / 2))
-        y += h + GAP
+        sheets[-1].append([(x + MARGIN + k / 2, v + y + k / 2) for x, v in pts])
+        y += h  # no gap: neighbouring strips share one cut
     for i, s in enumerate(sheets, 1):
         suffix = f"_{i}" if len(sheets) > 1 else ""
         size = "" if a.board == 200 else f"_board{a.board:g}"
-        write(f"module{suffix}_kerf{k:g}{size}.svg", s, BED_W, f"{a.board:g}")
+        write(f"module{suffix}_kerf{k:g}{size}.svg", shared_paths(s), BED_W, f"{a.board:g}")
 
     # Kerf test: 10 adjacent 10x20 pieces (11 parallel cuts).
     test = [f'<path d="M {10 + 10 * i},10 v 20"/>' for i in range(11)]
